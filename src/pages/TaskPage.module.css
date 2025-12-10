@@ -1,0 +1,185 @@
+.container {
+  padding: 20px;
+}
+
+.backButton {
+  padding: 10px 20px;
+  background: #f5f5f5;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.backButton:hover {
+  background: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+.todoCard {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+  margin-top: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.title {
+  font-size: 1.8rem;
+  color: #333;
+  margin: 0;
+}
+
+.date {
+  color: #999;
+  font-size: 0.9rem;
+  background: #f5f5f5;
+  padding: 5px 15px;
+  border-radius: 20px;
+}
+
+.content {
+  margin-bottom: 30px;
+}
+
+.todoContent {
+  background: #f8f9fa;
+  padding: 25px;
+  border-radius: 10px;
+  border: 1px solid #eaeaea;
+}
+
+.todoText {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: #333;
+  margin-bottom: 20px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.status {
+  font-size: 1rem;
+  color: #666;
+  font-weight: 500;
+  padding: 10px 15px;
+  background: white;
+  border-radius: 8px;
+  display: inline-block;
+}
+
+.editSection {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.editInput {
+  width: 100%;
+  padding: 20px;
+  border: 2px solid #667eea;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.editInput:focus {
+  border-color: #764ba2;
+}
+
+.editButtons {
+  display: flex;
+  gap: 15px;
+}
+
+.saveButton,
+.cancelButton,
+.editButton,
+.deleteButton {
+  padding: 15px 30px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.saveButton {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.saveButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+}
+
+.cancelButton {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.cancelButton:hover {
+  background: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+.actions {
+  display: flex;
+  gap: 20px;
+  padding-top: 30px;
+  border-top: 2px solid #f0f0f0;
+}
+
+.editButton {
+  background: #f5f5f5;
+  color: #333;
+}
+
+.editButton:hover {
+  background: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+.deleteButton {
+  background: #ff4757;
+  color: white;
+}
+
+.deleteButton:hover {
+  background: #ff3742;
+  transform: translateY(-2px);
+}
+
+.loading,
+.error {
+  text-align: center;
+  padding: 100px 20px;
+  font-size: 1.3rem;
+  color: #666;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.error {
+  color: #e74c3c;
+}

@@ -1,10 +1,10 @@
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import {
   fetchTodos,
-  addTodoToFirebase,
-  updateTodoInFirebase,
-  deleteTodoFromFirebase,
-} from "../api/firebase";
+  addTodo as addTodoAPI,
+  updateTodo as updateTodoAPI,
+  deleteTodo as deleteTodoAPI,
+} from "../api";
 
 export const TodoContext = createContext();
 
@@ -20,9 +20,7 @@ export const TodoProvider = ({ children }) => {
       const data = await fetchTodos();
       setTodos(data);
     } catch (err) {
-      setError(
-        "Не удалось загрузить задачи. Проверьте подключение к Firebase."
-      );
+      setError("Не удалось загрузить задачи. Проверьте сервер.");
       console.error("Ошибка загрузки:", err);
     } finally {
       setLoading(false);
@@ -43,8 +41,8 @@ export const TodoProvider = ({ children }) => {
         createdAt: new Date().toISOString(),
       };
 
-      const id = await addTodoToFirebase(newTodo);
-      setTodos((prev) => [...prev, { ...newTodo, id }]);
+      const createdTodo = await addTodoAPI(newTodo);
+      setTodos((prev) => [...prev, createdTodo]);
     } catch (err) {
       setError("Не удалось добавить задачу");
       console.error("Ошибка добавления:", err);
@@ -57,7 +55,7 @@ export const TodoProvider = ({ children }) => {
 
     try {
       const updatedTodo = { ...todo, completed: !todo.completed };
-      await updateTodoInFirebase(id, updatedTodo);
+      await updateTodoAPI(id, updatedTodo);
       setTodos((prev) => prev.map((t) => (t.id === id ? updatedTodo : t)));
     } catch (err) {
       setError("Не удалось обновить задачу");
@@ -73,7 +71,7 @@ export const TodoProvider = ({ children }) => {
 
     try {
       const updatedTodo = { ...todo, title: newTitle.trim() };
-      await updateTodoInFirebase(id, updatedTodo);
+      await updateTodoAPI(id, updatedTodo);
       setTodos((prev) => prev.map((t) => (t.id === id ? updatedTodo : t)));
     } catch (err) {
       setError("Не удалось изменить задачу");
@@ -83,7 +81,7 @@ export const TodoProvider = ({ children }) => {
 
   const deleteTodo = async (id) => {
     try {
-      await deleteTodoFromFirebase(id);
+      await deleteTodoAPI(id);
       setTodos((prev) => prev.filter((t) => t.id !== id));
     } catch (err) {
       setError("Не удалось удалить задачу");

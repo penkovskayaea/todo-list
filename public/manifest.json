@@ -1,6 +1,6 @@
 {
   "short_name": "Todo App",
-  "name": "Todo App with Firebase",
+  "name": "Todo App with JSON Server",
   "icons": [],
   "start_url": ".",
   "display": "standalone",

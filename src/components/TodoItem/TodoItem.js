@@ -1,26 +1,14 @@
-import React, { useState } from "react";
+import React from "react";
+import { Link } from "react-router-dom";
 import { TodoContext } from "../../context/TodoContext";
 import styles from "./TodoItem.module.css";
 
 function TodoItem({ todo }) {
-  const { toggleTodo, editTodo, deleteTodo } = React.useContext(TodoContext);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editText, setEditText] = useState(todo.title);
+  const { toggleTodo } = React.useContext(TodoContext);
 
-  const handleSave = () => {
-    if (editText.trim()) {
-      editTodo(todo.id, editText);
-      setIsEditing(false);
-    }
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === "Enter") {
-      handleSave();
-    } else if (e.key === "Escape") {
-      setEditText(todo.title);
-      setIsEditing(false);
-    }
+  const truncateText = (text, maxLength = 60) => {
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + "...";
   };
 
   return (
@@ -38,48 +26,16 @@ function TodoItem({ todo }) {
       </div>
 
       <div className={styles.content}>
-        {isEditing ? (
-          <input
-            type="text"
-            value={editText}
-            onChange={(e) => setEditText(e.target.value)}
-            onKeyDown={handleKeyPress}
-            onBlur={handleSave}
-            autoFocus
-            className={styles.editInput}
-          />
-        ) : (
-          <div
-            className={styles.title}
-            onClick={() => !todo.completed && setIsEditing(true)}
-          >
-            {todo.title}
+        <Link to={`/task/${todo.id}`} className={styles.titleLink}>
+          <div className={styles.title}>
+            {truncateText(todo.title)}
             {todo.createdAt && (
               <span className={styles.date}>
                 {new Date(todo.createdAt).toLocaleDateString()}
               </span>
             )}
           </div>
-        )}
-      </div>
-
-      <div className={styles.actions}>
-        {!todo.completed && !isEditing && (
-          <button
-            onClick={() => setIsEditing(true)}
-            className={styles.editBtn}
-            title="Редактировать"
-          >
-            ✏️
-          </button>
-        )}
-        <button
-          onClick={() => deleteTodo(todo.id)}
-          className={styles.deleteBtn}
-          title="Удалить"
-        >
-          🗑️
-        </button>
+        </Link>
       </div>
     </div>
   );
