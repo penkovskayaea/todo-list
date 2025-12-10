@@ -1,110 +1,133 @@
-import React, { createContext, useState, useEffect, useCallback } from "react";
-import {
-  fetchTodos,
-  addTodoToFirebase,
-  updateTodoInFirebase,
-  deleteTodoFromFirebase,
-} from "../api/firebase";
+import React, { createContext, useState, useEffect, useCallback, useRef } from 'react';
+import { fetchTodos, addTodo as apiAddTodo, updateTodo, deleteTodo } from '../api/api';
 
 export const TodoContext = createContext();
 
 export const TodoProvider = ({ children }) => {
-  const [todos, setTodos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+	const [todos, setTodos] = useState([]);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(null);
+	const [searchPhrase, setSearchPhrase] = useState('');
+	const [isAlphabetSorting, setIsAlphabetSorting] = useState(false);
+	const loadingRef = useRef(false);
 
-  const loadTodos = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await fetchTodos();
-      setTodos(data);
-    } catch (err) {
-      setError(
-        "Не удалось загрузить задачи. Проверьте подключение к Firebase."
-      );
-      console.error("Ошибка загрузки:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+	const loadTodos = useCallback(
+		async (search = searchPhrase, sort = isAlphabetSorting) => {
+			if (loadingRef.current) return;
 
-  useEffect(() => {
-    loadTodos();
-  }, [loadTodos]);
+			try {
+				loadingRef.current = true;
+				setLoading(true);
+				setError(null);
 
-  const addTodo = async (title) => {
-    if (!title.trim()) return;
+				const data = await fetchTodos(search, sort);
+				setTodos(data);
+			} catch (err) {
+				console.error('Ошибка загрузки:', err);
+				setError('Не удалось загрузить задачи. Проверьте JSON Server.');
+			} finally {
+				setLoading(false);
+				loadingRef.current = false;
+			}
+		},
+		[searchPhrase, isAlphabetSorting],
+	);
 
-    try {
-      const newTodo = {
-        title: title.trim(),
-        completed: false,
-        createdAt: new Date().toISOString(),
-      };
+	useEffect(() => {
+		loadTodos();
+	}, []);
 
-      const id = await addTodoToFirebase(newTodo);
-      setTodos((prev) => [...prev, { ...newTodo, id }]);
-    } catch (err) {
-      setError("Не удалось добавить задачу");
-      console.error("Ошибка добавления:", err);
-    }
-  };
+	useEffect(() => {
+		if (!loadingRef.current) {
+			const timer = setTimeout(() => {
+				loadTodos(searchPhrase, isAlphabetSorting);
+			}, 300);
 
-  const toggleTodo = async (id) => {
-    const todo = todos.find((t) => t.id === id);
-    if (!todo) return;
+			return () => clearTimeout(timer);
+		}
+	}, [searchPhrase, isAlphabetSorting, loadTodos]);
 
-    try {
-      const updatedTodo = { ...todo, completed: !todo.completed };
-      await updateTodoInFirebase(id, updatedTodo);
-      setTodos((prev) => prev.map((t) => (t.id === id ? updatedTodo : t)));
-    } catch (err) {
-      setError("Не удалось обновить задачу");
-      console.error("Ошибка обновления:", err);
-    }
-  };
+	const addTodo = async (title) => {
+		if (!title.trim()) return;
 
-  const editTodo = async (id, newTitle) => {
-    if (!newTitle.trim()) return;
+		try {
+			const newTodo = {
+				title: title.trim(),
+				completed: false,
+			};
 
-    const todo = todos.find((t) => t.id === id);
-    if (!todo) return;
+			const createdTodo = await apiAddTodo(newTodo);
+			setTodos((prev) => [...prev, createdTodo]);
+		} catch (err) {
+			setError('Не удалось добавить задачу');
+			console.error('Ошибка добавления:', err);
+		}
+	};
 
-    try {
-      const updatedTodo = { ...todo, title: newTitle.trim() };
-      await updateTodoInFirebase(id, updatedTodo);
-      setTodos((prev) => prev.map((t) => (t.id === id ? updatedTodo : t)));
-    } catch (err) {
-      setError("Не удалось изменить задачу");
-      console.error("Ошибка редактирования:", err);
-    }
-  };
+	const toggleTodo = async (id) => {
+		const todo = todos.find((t) => t.id === id);
+		if (!todo) return;
 
-  const deleteTodo = async (id) => {
-    try {
-      await deleteTodoFromFirebase(id);
-      setTodos((prev) => prev.filter((t) => t.id !== id));
-    } catch (err) {
-      setError("Не удалось удалить задачу");
-      console.error("Ошибка удаления:", err);
-    }
-  };
+		try {
+			const updatedTodo = await updateTodo(id, { completed: !todo.completed });
+			setTodos((prev) => prev.map((t) => (t.id === id ? updatedTodo : t)));
+		} catch (err) {
+			setError('Не удалось обновить задачу');
+			console.error('Ошибка обновления:', err);
+		}
+	};
 
-  return (
-    <TodoContext.Provider
-      value={{
-        todos,
-        loading,
-        error,
-        addTodo,
-        toggleTodo,
-        editTodo,
-        deleteTodo,
-        refresh: loadTodos,
-      }}
-    >
-      {children}
-    </TodoContext.Provider>
-  );
+	const editTodo = async (id, newTitle) => {
+		if (!newTitle.trim()) return;
+
+		try {
+			const updatedTodo = await updateTodo(id, { title: newTitle.trim() });
+			setTodos((prev) => prev.map((t) => (t.id === id ? updatedTodo : t)));
+		} catch (err) {
+			setError('Не удалось изменить задачу');
+			console.error('Ошибка редактирования:', err);
+		}
+	};
+
+	const removeTodo = async (id) => {
+		try {
+			await deleteTodo(id);
+			setTodos((prev) => prev.filter((t) => t.id !== id));
+		} catch (err) {
+			setError('Не удалось удалить задачу');
+			console.error('Ошибка удаления:', err);
+		}
+	};
+
+	const updateSearchPhrase = useCallback((phrase) => {
+		setSearchPhrase(phrase);
+	}, []);
+
+	const toggleSorting = useCallback(() => {
+		setIsAlphabetSorting((prev) => !prev);
+	}, []);
+
+	const refreshTodos = useCallback(() => {
+		loadTodos(searchPhrase, isAlphabetSorting);
+	}, [loadTodos, searchPhrase, isAlphabetSorting]);
+
+	return (
+		<TodoContext.Provider
+			value={{
+				todos,
+				loading,
+				error,
+				isAlphabetSorting,
+				addTodo,
+				toggleTodo,
+				editTodo,
+				removeTodo,
+				updateSearchPhrase,
+				toggleSorting,
+				refreshTodos,
+			}}
+		>
+			{children}
+		</TodoContext.Provider>
+	);
 };

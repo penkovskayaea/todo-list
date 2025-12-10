@@ -1,85 +1,73 @@
-import React, { useState, useEffect, useContext } from "react";
-import { TodoContext } from "./context/TodoContext";
-import TodoItem from "./components/TodoItem/TodoItem";
-import TodoForm from "./components/TodoForm/TodoForm";
-import SearchBar from "./components/SearchBar/SearchBar";
-import SortButton from "./components/SortButton/SortButton";
-import styles from "./App.module.css";
+import React, { useContext } from 'react';
+import { TodoContext } from './context/TodoContext';
+import TodoItem from './components/TodoItem/TodoItem';
+import TodoForm from './components/TodoForm/TodoForm';
+import SearchBar from './components/SearchBar/SearchBar';
+import SortButton from './components/SortButton/SortButton';
+import styles from './App.module.css';
 
 function App() {
-  const { todos, loading, error, addTodo } = useContext(TodoContext);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortByAlpha, setSortByAlpha] = useState(false);
-  const [filteredTodos, setFilteredTodos] = useState([]);
+	const { todos, loading, error, refreshTodos } = useContext(TodoContext);
 
-  useEffect(() => {
-    let result = [...todos];
+	if (loading && todos.length === 0) {
+		return (
+			<div className={styles.container}>
+				<div className={styles.loading}>Загружаем дела...</div>
+			</div>
+		);
+	}
 
-    // Фильтрация по поиску
-    if (searchTerm) {
-      result = result.filter((todo) =>
-        todo.title.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
+	return (
+		<div className={styles.container}>
+			<header className={styles.header}>
+				<h1 className={styles.title}>Мои задачи</h1>
+				<p className={styles.subtitle}>Управляй своими делами эффективно</p>
+			</header>
 
-    // Сортировка
-    if (sortByAlpha) {
-      result.sort((a, b) => a.title.localeCompare(b.title));
-    }
+			{error && (
+				<div className={styles.errorContainer}>
+					<div className={styles.error}>
+						{error}
+						<br />
+						<small>Запустите JSON Server: npm run server</small>
+					</div>
+					<button onClick={refreshTodos} className={styles.retryButton}>
+						Обновить
+					</button>
+				</div>
+			)}
 
-    setFilteredTodos(result);
-  }, [todos, searchTerm, sortByAlpha]);
+			<div className={styles.controls}>
+				<div className={styles.searchSort}>
+					<SearchBar />
+					<SortButton />
+				</div>
+				<TodoForm />
+			</div>
 
-  if (loading) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.loading}>Загружаем дела...</div>
-      </div>
-    );
-  }
+			{loading && todos.length > 0 && (
+				<div className={styles.loadingOverlay}>Обновление...</div>
+			)}
 
-  if (error) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.error}>Ошибка: {error}</div>
-      </div>
-    );
-  }
+			<div className={styles.todoList}>
+				{todos.length === 0 ? (
+					<div className={styles.empty}>
+						{error ? 'Ошибка загрузки задач' : 'Добавьте первую задачу!'}
+					</div>
+				) : (
+					todos.map((todo) => <TodoItem key={todo.id} todo={todo} />)
+				)}
+			</div>
 
-  return (
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Мои задачи</h1>
-        <p className={styles.subtitle}>Управляй своими делами эффективно</p>
-      </header>
-
-      <div className={styles.controls}>
-        <div className={styles.searchSort}>
-          <SearchBar onSearch={setSearchTerm} />
-          <SortButton isSorted={sortByAlpha} onToggle={setSortByAlpha} />
-        </div>
-        <TodoForm onAdd={addTodo} />
-      </div>
-
-      <div className={styles.todoList}>
-        {filteredTodos.length === 0 ? (
-          <div className={styles.empty}>
-            {searchTerm ? "Ничего не найдено" : "Добавьте первую задачу!"}
-          </div>
-        ) : (
-          filteredTodos.map((todo) => <TodoItem key={todo.id} todo={todo} />)
-        )}
-      </div>
-
-      <footer className={styles.footer}>
-        <div className={styles.stats}>
-          <span>Всего: {todos.length}</span>
-          <span>Выполнено: {todos.filter((t) => t.completed).length}</span>
-          <span>Осталось: {todos.filter((t) => !t.completed).length}</span>
-        </div>
-      </footer>
-    </div>
-  );
+			<footer className={styles.footer}>
+				<div className={styles.stats}>
+					<span>Всего: {todos.length}</span>
+					<span>Выполнено: {todos.filter((t) => t.completed).length}</span>
+					<span>Осталось: {todos.filter((t) => !t.completed).length}</span>
+				</div>
+			</footer>
+		</div>
+	);
 }
 
 export default App;

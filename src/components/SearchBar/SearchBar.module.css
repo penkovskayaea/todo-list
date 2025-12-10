@@ -1,47 +1,47 @@
 .searchBar {
-  flex: 1;
-  position: relative;
-  display: flex;
-  align-items: center;
+	flex: 1;
+	position: relative;
+	display: flex;
+	align-items: center;
 }
 
 .searchIcon {
-  position: absolute;
-  left: 15px;
-  color: #999;
-  font-size: 1.2rem;
+	position: absolute;
+	left: 15px;
+	color: #999;
+	font-size: 1.2rem;
 }
 
 .input {
-  width: 100%;
-  padding: 16px 45px 16px 45px;
-  border: 2px solid #e0e0e0;
-  border-radius: 12px;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-  outline: none;
-  background: white;
+	width: 100%;
+	padding: 16px 45px 16px 45px;
+	border: 2px solid #e0e0e0;
+	border-radius: 12px;
+	font-size: 1rem;
+	transition: all 0.3s ease;
+	outline: none;
+	background: white;
 }
 
 .input:focus {
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+	border-color: #667eea;
+	box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
 .clearBtn {
-  position: absolute;
-  right: 15px;
-  background: none;
-  border: none;
-  color: #999;
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 5px;
-  border-radius: 50%;
-  transition: all 0.3s ease;
+	position: absolute;
+	right: 15px;
+	background: none;
+	border: none;
+	color: #999;
+	font-size: 1.2rem;
+	cursor: pointer;
+	padding: 5px;
+	border-radius: 50%;
+	transition: all 0.3s ease;
 }
 
 .clearBtn:hover {
-  color: #666;
-  background: #f0f0f0;
+	color: #666;
+	background: #f0f0f0;
 }
