@@ -1,36 +1,39 @@
-import React, { useState, useEffect } from "react";
-import { useDebounce } from "../../hooks/useDebounce";
-import styles from "./SearchBar.module.css";
+import React, { useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { setSearchTerm } from '../../actions';
+import { useDebounce } from '../../hooks/useDebounce';
+import styles from './SearchBar.module.css';
 
-function SearchBar({ onSearch }) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const debouncedSearchTerm = useDebounce(searchTerm, 500);
+function SearchBar() {
+	const [searchTerm, setLocalSearchTerm] = useState('');
+	const debouncedSearchTerm = useDebounce(searchTerm, 500);
+	const dispatch = useDispatch();
 
-  useEffect(() => {
-    onSearch(debouncedSearchTerm);
-  }, [debouncedSearchTerm, onSearch]);
+	useEffect(() => {
+		dispatch(setSearchTerm(debouncedSearchTerm));
+	}, [debouncedSearchTerm, dispatch]);
 
-  return (
-    <div className={styles.searchBar}>
-      <div className={styles.searchIcon}>🔍</div>
-      <input
-        type="text"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        placeholder="Поиск задач..."
-        className={styles.input}
-      />
-      {searchTerm && (
-        <button
-          onClick={() => setSearchTerm("")}
-          className={styles.clearBtn}
-          title="Очистить поиск"
-        >
-          ✕
-        </button>
-      )}
-    </div>
-  );
+	return (
+		<div className={styles.searchBar}>
+			<div className={styles.searchIcon}>🔍</div>
+			<input
+				type="text"
+				value={searchTerm}
+				onChange={(e) => setLocalSearchTerm(e.target.value)}
+				placeholder="Поиск задач..."
+				className={styles.input}
+			/>
+			{searchTerm && (
+				<button
+					onClick={() => setLocalSearchTerm('')}
+					className={styles.clearBtn}
+					title="Очистить поиск"
+				>
+					✕
+				</button>
+			)}
+		</div>
+	);
 }
 
 export default SearchBar;

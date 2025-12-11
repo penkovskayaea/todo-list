@@ -1,21 +1,21 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import "./index.css";
-import App from "./App";
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { Provider } from 'react-redux';
+import store from './store';
+import './index.css';
+import App from './App';
 
-// Простая проверка - выводим в консоль элемент
-console.log("Root element:", document.getElementById("root"));
-
-const container = document.getElementById("root");
+const container = document.getElementById('root');
 
 if (!container) {
-  console.error('Элемент с id="root" не найден в DOM!');
-  console.error("Проверьте public/index.html");
+	console.error('Элемент с id="root" не найден в DOM!');
 } else {
-  const root = ReactDOM.createRoot(container);
-  root.render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>
-  );
+	const root = ReactDOM.createRoot(container);
+	root.render(
+		<React.StrictMode>
+			<Provider store={store}>
+				<App />
+			</Provider>
+		</React.StrictMode>,
+	);
 }

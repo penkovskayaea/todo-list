@@ -1,40 +1,40 @@
 .button {
-  padding: 12px 24px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: inherit;
+	padding: 12px 24px;
+	border: none;
+	border-radius: 8px;
+	font-size: 1rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	font-family: inherit;
 }
 
 .primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	color: white;
 }
 
 .primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+	transform: translateY(-2px);
+	box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
 }
 
 .secondary {
-  background: #f5f5f5;
-  color: #333;
+	background: #f5f5f5;
+	color: #333;
 }
 
 .secondary:hover {
-  background: #e0e0e0;
-  transform: translateY(-2px);
+	background: #e0e0e0;
+	transform: translateY(-2px);
 }
 
 .danger {
-  background: #ff4757;
-  color: white;
+	background: #ff4757;
+	color: white;
 }
 
 .danger:hover {
-  background: #ff3742;
-  transform: translateY(-2px);
+	background: #ff3742;
+	transform: translateY(-2px);
 }
